@@ -1,0 +1,29 @@
+{
+  "name": "riffstairs",
+  "version": "0.1.0",
+  "description": "A local-first practice workstation for musicians",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/serve.js",
+    "unit": "node --test tests/*.test.js",
+    "browser": "node tests/browser.js && node --test tests/regressions.js && node --test tests/transport.js",
+    "test": "npm run unit && npm run build && npm run browser",
+    "format": "prettier --write \"src/**/*.{js,css,html}\" \"scripts/*.js\" \"tests/*.js\"",
+    "format:check": "prettier --check \"src/**/*.{js,css,html}\" \"scripts/*.js\" \"tests/*.js\"",
+    "pages": "npm run build && node scripts/pages.js",
+    "verify": "npm run format:check && npm test && node scripts/pages.js --check"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "esbuild": "0.28.2",
+    "lucide": "0.577.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

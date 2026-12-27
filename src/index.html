@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101114" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>Riffstairs — Practice studio</title>
+    <link rel="icon" href="MARK_URL" />
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap" aria-label="Studio">
+        <div class="brand"><img src="MARK_URL" width="32" height="32" alt="" />Riffstairs</div>
+        <div class="tools">
+          <button id="open" class="surface" title="Open a local recording (O)">
+            <i data-icon="FolderOpen"></i>Open audio
+          </button>
+          <button id="project" class="surface" aria-haspopup="dialog">
+            <span>Project</span><i data-icon="ChevronDown"></i>
+          </button>
+          <span class="rule"></span>
+          <button id="undo" class="icon" title="Undo (Ctrl/⌘ Z)" aria-label="Undo">
+            <i data-icon="Undo2"></i>
+          </button>
+          <button id="redo" class="icon" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo">
+            <i data-icon="Redo2"></i>
+          </button>
+          <span class="rule"></span>
+          <button id="log" class="icon" title="Practice log" aria-label="Practice log">
+            <i data-icon="History"></i>
+          </button>
+          <button id="keys" class="icon" title="Shortcuts and help (?)" aria-label="Keyboard shortcuts">
+            <i data-icon="Keyboard"></i>
+          </button>
+          <a
+            id="github"
+            class="icon"
+            href="https://github.com/cobalt-otter/riffstairs"
+            target="_blank"
+            rel="noreferrer"
+            title="Riffstairs on GitHub"
+            aria-label="Riffstairs on GitHub"
+            ><i data-icon="Github"></i
+          ></a>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div id="storageNotice" role="alert" hidden></div>
+      <div id="missing" hidden>
+        <i data-icon="FileMusic"></i><span></span
+        ><button class="primary" id="relink">Relink audio</button>
+      </div>
+      <section class="panel studio" aria-label="Loop editor">
+        <div class="track-row">
+          <div class="track">
+            <div class="cover">
+              <img id="art" src="COVER_URL" alt="" /><i data-icon="AudioLines"></i>
+            </div>
+            <div class="meta">
+              <div>
+                <h1 id="trackName">Dusk Runner</h1>
+                <span class="tag" id="demoTag">Demo</span>
+              </div>
+              <div id="details">Preparing audio…</div>
+            </div>
+          </div>
+          <div class="edit-tools">
+            <div class="group pulse">
+              <button
+                class="icon"
+                id="click"
+                title="Metronome (M)"
+                aria-label="Metronome"
+                aria-pressed="false"
+              >
+                <i data-icon="Metronome"></i>
+              </button>
+              <label class="bpm"
+                ><input id="bpm" aria-label="Tempo in BPM" type="number" min="30" max="300" value="96" />
+                BPM</label
+              >
+              <button id="tap" title="Tap along to the beat (T)">Tap</button>
+              <button
+                id="timing"
+                class="icon"
+                title="Beat grid, count-in and rest"
+                aria-label="Beat grid and count-in"
+              >
+                <i data-icon="ChevronDown"></i>
+              </button>
+            </div>
+            <button class="surface" id="snap" aria-pressed="true" title="Snap loop handles to beats (S)">
+              <i data-icon="Magnet"></i>Snap
+            </button>
+            <div class="zoom">
+              <button id="zoomOut" class="icon" aria-label="Zoom out" title="Zoom out (−)">
+                <i data-icon="ZoomOut"></i>
+              </button>
+              <input id="zoom" aria-label="Waveform zoom" type="range" min="0" max="100" value="0" />
+              <button id="zoomIn" class="icon" aria-label="Zoom in" title="Zoom in (+)">
+                <i data-icon="ZoomIn"></i>
+              </button>
+              <button id="fit" class="icon" aria-label="Fit track" title="Fit track (0)">
+                <i data-icon="Maximize"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="timeline">
+          <canvas
+            id="peaks"
+            tabindex="0"
+            role="slider"
+            aria-label="Seek recording"
+            aria-valuemin="0"
+            aria-valuemax="50"
+            aria-valuenow="10"
+          ></canvas>
+          <div id="sections"></div>
+          <div id="playhead" hidden></div>
+          <div id="cursorLabel" hidden></div>
+          <div
+            id="handleA"
+            class="handle"
+            role="slider"
+            tabindex="0"
+            aria-label="Loop start A"
+            aria-valuemin="0"
+            aria-valuemax="50"
+            aria-valuenow="10"
+          >
+            <span>A</span>
+          </div>
+          <div
+            id="handleB"
+            class="handle end"
+            role="slider"
+            tabindex="0"
+            aria-label="Loop end B"
+            aria-valuemin="0"
+            aria-valuemax="50"
+            aria-valuenow="20"
+          >
+            <span>B</span>
+          </div>
+        </div>
+        <input type="range" id="pan" min="0" max="1000" aria-label="Scroll waveform" hidden />
+        <div class="transport">
+          <div class="boundaries">
+            <label
+              ><button id="setA" title="Set loop start at playhead (A)" aria-label="Set A at playhead">
+                A</button
+              ><input id="a" aria-label="Loop start time" spellcheck="false" autocomplete="off"
+            /></label>
+            <span class="dash"></span>
+            <label
+              ><button id="setB" title="Set loop end at playhead (B)" aria-label="Set B at playhead">
+                B</button
+              ><input id="b" aria-label="Loop end time" spellcheck="false" autocomplete="off"
+            /></label>
+          </div>
+          <div class="controls">
+            <button
+              id="loop"
+              class="icon"
+              title="Loop selection (L)"
+              aria-label="Loop selection"
+              aria-pressed="true"
+            >
+              <i data-icon="Repeat2"></i>
+            </button>
+            <button
+              id="restart"
+              class="icon"
+              title="Return to start (Home)"
+              aria-label="Return to start"
+            >
+              <i data-icon="SkipBack"></i>
+            </button>
+            <button id="play" class="primary" aria-label="Play" title="Play or pause (Space)">
+              <i data-icon="Play"></i>
+            </button>
+            <button id="stop" class="icon" title="Stop (Esc)" aria-label="Stop">
+              <i data-icon="Square"></i>
+            </button>
+            <button id="next" class="icon" title="Next section (N)" aria-label="Next section">
+              <i data-icon="SkipForward"></i>
+            </button>
+          </div>
+          <div class="speed">
+            <button id="slower" class="icon" aria-label="Slower" title="Slower ([)">
+              <i data-icon="Minus"></i>
+            </button>
+            <input id="speed" type="range" min="40" max="150" aria-label="Playback speed" value="80" />
+            <button id="faster" class="icon" aria-label="Faster" title="Faster (])">
+              <i data-icon="Plus"></i>
+            </button>
+            <button id="resetSpeed" title="Reset to full speed" aria-label="Reset to full speed">
+              80%
+            </button>
+            <button
+              id="pitch"
+              class="icon"
+              title="Preserve pitch"
+              aria-label="Preserve pitch"
+              aria-pressed="true"
+            >
+              <i data-icon="Lock"></i>
+            </button>
+            <span class="rule"></span>
+            <button class="icon" id="mixer" title="Volume and count-in" aria-label="Volume and count-in">
+              <i data-icon="Volume2"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status">
+          <div class="position">
+            <i data-icon="AudioLines"></i><strong id="position">00:10.000</strong><span>/</span
+            ><span id="duration">00:50</span>
+          </div>
+          <div id="feedback"></div>
+          <button id="countIn"><i data-icon="Timer"></i><span>Count-in off</span></button>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="panel queue">
+          <div class="panel-heading">
+            <h2><i data-icon="ListMusic"></i>Practice queue <span id="quantity"></span></h2>
+            <button id="add" class="surface" title="Save selection as a section (Q)">
+              <i data-icon="Plus"></i>Add loop
+            </button>
+          </div>
+          <div id="rows"></div>
+        </section>
+        <section class="panel ladder">
+          <div class="panel-heading">
+            <h2><i data-icon="ChartNoAxesColumnIncreasing"></i>Speed ladder</h2>
+            <button
+              class="switch"
+              id="ladder"
+              role="switch"
+              aria-checked="true"
+              aria-label="Speed ladder"
+            ></button>
+          </div>
+          <div id="stairs" aria-label="Speed steps"></div>
+          <div class="params">
+            <label
+              >Start<span
+                ><input aria-label="Start speed" id="start" type="number" min="40" max="150" />%</span
+              ></label
+            >
+            <label
+              >Step<span
+                >+<input aria-label="Speed step" id="step" type="number" min="5" max="50" />%</span
+              ></label
+            >
+            <label
+              >Target<span
+                ><input aria-label="Target speed" id="target" type="number" min="40" max="150" />%</span
+              ></label
+            >
+            <label
+              >Reps / step<span
+                ><input aria-label="Reps per speed" id="reps" type="number" min="1" max="16" />×</span
+              ></label
+            >
+          </div>
+          <div class="routine">
+            <div id="estimate"></div>
+            <button class="primary" id="run"><i data-icon="Play"></i>Start routine</button>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <div id="local"><i data-icon="ShieldCheck"></i>Audio stays on this device</div>
+        <button id="shortcuts">
+          <kbd>Space</kbd> Play / pause <kbd>A</kbd><kbd>B</kbd> Set loop <kbd>?</kbd> Shortcuts
+        </button>
+        <button id="about">Riffstairs v0.1.0</button>
+      </footer>
+    </main>
+    <section id="print"></section>
+    <div id="toast" role="status" hidden></div>
+    <div id="drop" hidden>Drop audio or a Riffstairs project here</div>
+    <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.opus,.aac,.webm" hidden />
+    <input type="file" id="json" accept=".json,.riffstairs,application/json" hidden />
+    <dialog id="modal" aria-labelledby="title">
+      <div class="dialog-top">
+        <h2 id="title"></h2>
+        <button id="close" class="icon" aria-label="Close"><i data-icon="X"></i></button>
+      </div>
+      <div id="content"></div>
+      <div id="problem" role="alert" hidden></div>
+    </dialog>
+    <noscript>Riffstairs needs JavaScript to process audio locally.</noscript>
+    <div id="licenses" hidden>LICENSE_TERMS</div>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>
