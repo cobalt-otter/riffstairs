@@ -1,0 +1,55 @@
+{
+  "format": "riffstairs",
+  "version": 1,
+  "source": {
+    "kind": "demo",
+    "name": "Dusk Runner",
+    "size": 0,
+    "duration": 50
+  },
+  "sections": [
+    {
+      "a": 10,
+      "b": 20,
+      "color": 0,
+      "name": "Main riff",
+      "note": "Keep the offbeats light and even.",
+      "enabled": true
+    },
+    {
+      "a": 20,
+      "b": 30,
+      "color": 1,
+      "name": "Bridge",
+      "note": "Listen for the bass change in bar three.",
+      "enabled": true
+    },
+    {
+      "a": 30,
+      "b": 45,
+      "color": 2,
+      "name": "Lead break",
+      "note": "Aim for a clean landing on each downbeat.",
+      "enabled": true
+    }
+  ],
+  "a": 10,
+  "b": 20,
+  "bpm": 96,
+  "meter": 4,
+  "offset": 0,
+  "snap": true,
+  "loop": true,
+  "speed": 80,
+  "pitch": true,
+  "click": false,
+  "count": 0,
+  "gap": 0,
+  "volume": 80,
+  "clickVolume": 45,
+  "ladder": true,
+  "start": 70,
+  "step": 10,
+  "target": 100,
+  "reps": 2
+}
